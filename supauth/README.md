@@ -74,7 +74,9 @@ Or create your own account from the Sign Up screen.
 ```
 supauth/
 ├── src/app/          # Screens (Expo Router file-based routing)
-│   └── tabs/
+│   └── (tabs)/           # Bottom tab bar; brackets keep "tabs" out of the URL
+│       ├── _layout.tsx   # Tab bar setup
+│       ├── index.tsx     # Home
 │       ├── signIn.tsx
 │       ├── signUp.tsx
 │       ├── shifts.tsx    # My Shifts (protected)
