@@ -74,14 +74,17 @@ Or create your own account from the Sign Up screen.
 ```
 supauth/
 ├── src/app/          # Screens (Expo Router file-based routing)
-│   └── (tabs)/           # Bottom tab bar; brackets keep "tabs" out of the URL
+│   ├── _layout.tsx       # Shows (auth) when signed out, (tabs) when signed in
+│   ├── (auth)/           # Brackets keep the folder name out of the URL
+│   │   ├── signIn.tsx
+│   │   └── signUp.tsx
+│   └── (tabs)/           # Bottom tab bar, only after signing in
 │       ├── _layout.tsx   # Tab bar setup
 │       ├── index.tsx     # Home
-│       ├── signIn.tsx
-│       ├── signUp.tsx
 │       ├── shifts.tsx    # My Shifts (protected)
 │       └── payroll.tsx   # Payroll (protected)
 ├── lib/
+│   ├── auth.tsx          # Temporary sign-in state (swap for Supabase later)
 │   ├── schemas.ts        # Zod validation schemas
 │   └── employeeData.ts   # Sample shift and payroll data + helpers
 ├── styles/

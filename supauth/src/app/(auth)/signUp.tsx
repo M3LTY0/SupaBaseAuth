@@ -1,24 +1,26 @@
-import { TextInput, View, Text, Alert, TouchableOpacity, ScrollView, } from 'react-native';
+import { TextInput, View, Text, TouchableOpacity, ScrollView, } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
+import { Link } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { styles } from '../../../styles/formStyles';
 import { signUpSchema } from '../../../lib/schemas';
+import { useAuth } from '../../../lib/auth';
 
 export default function SignUp() {
 
-  const { control, handleSubmit, reset, formState: { errors, isValid } } = useForm({
+  const { control, handleSubmit, formState: { errors, isValid } } = useForm({
     resolver: zodResolver(signUpSchema),
     mode: 'onChange', // check the rules as the user types
     defaultValues: { fullName: '', email: '', password: '', confirmPassword: '' },
   });
   const [focused, setFocused] = useState('');
-  const [message, setMessage] = useState('');
+  const { signIn } = useAuth();
 
+  // For now, creating an account signs you straight in.
   const onSubmit = (data: { fullName: string; email: string; password: string; confirmPassword: string }) => {
-    setMessage('Welcome, ' + data.fullName);
-    reset(); // clear the form
+    signIn(data.email);
   };
 
   return (
@@ -36,7 +38,7 @@ export default function SignUp() {
               ]}
                 placeholder="Full Name"
                 value={value}
-                onChangeText={(text) => { onChange(text); setMessage(''); }}
+                onChangeText={onChange}
                 onFocus={() => setFocused('fullName')}
                 onBlur={() => { setFocused(''); onBlur(); }} />
             )} />
@@ -98,14 +100,14 @@ export default function SignUp() {
             )} />
             {errors.confirmPassword && <Text style={styles.errorText}>{errors.confirmPassword.message}</Text>}
           </View>
-          {message !== '' && (
-            <View style={styles.successContainer}>
-              <Text style={styles.successText}>{message}</Text>
-            </View>
-          )}
           <TouchableOpacity style={[styles.button, styles.primaryButton, !isValid && styles.disabledButton]} onPress={() => handleSubmit(onSubmit)()} disabled={!isValid}>
             <Text style={styles.buttonText}>Create Account</Text>
           </TouchableOpacity>
+          <View style={styles.footer}>
+            <Link href="/signIn" replace>
+              <Text style={styles.footerText}>Already have an account? Sign in</Text>
+            </Link>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>

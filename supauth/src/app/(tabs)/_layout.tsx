@@ -6,8 +6,6 @@ export default function TabLayout() {
       <Tabs.Screen name="index" options={{ title: "Home" }} />
       <Tabs.Screen name="shifts" options={{ title: "My Shifts" }} />
       <Tabs.Screen name="payroll" options={{ title: "Payroll" }} />
-      <Tabs.Screen name="signIn" options={{ title: "Sign In" }} />
-      <Tabs.Screen name="signUp" options={{ title: "Sign Up" }} />
     </Tabs>
   );
 }

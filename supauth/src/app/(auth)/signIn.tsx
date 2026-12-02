@@ -2,24 +2,26 @@ import { TextInput, View, Text, TouchableOpacity, ScrollView, } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
+import { Link } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { styles } from '../../../styles/formStyles';
 import { signInSchema } from '../../../lib/schemas';
+import { useAuth } from '../../../lib/auth';
 
 
 export default function SignIn() {
 
-  const { control, handleSubmit, reset, formState: { errors, isValid } } = useForm({
+  const { control, handleSubmit, formState: { errors, isValid } } = useForm({
     resolver: zodResolver(signInSchema),
     mode: 'onChange', // check the rules as the user types
     defaultValues: { email: '', password: '' },
   });
   const [focused, setFocused] = useState('');
-  const [message, setMessage] = useState('');
+  const { signIn } = useAuth();
 
+  // Signing in switches the app to the tabs automatically (see src/app/_layout.tsx).
   const onSubmit = (data: { email: string; password: string }) => {
-    setMessage('Welcome back, ' + data.email);
-    reset(); // clear the form
+    signIn(data.email);
   };
 
   return (
@@ -37,7 +39,7 @@ export default function SignIn() {
               ]}
                 placeholder="Email"
                 value={value}
-                   onChangeText={(text) => { onChange(text); setMessage(''); }}
+                onChangeText={onChange}
                 onFocus={() => setFocused('email')}
                 onBlur={() => { setFocused(''); onBlur(); }}
                 autoCapitalize="none"
@@ -65,14 +67,14 @@ export default function SignIn() {
             )} />
             {errors.password && <Text style={styles.errorText}>{errors.password.message}</Text>}
           </View>
-          {message !== '' && (
-            <View style={styles.successContainer}>
-              <Text style={styles.successText}>{message}</Text>
-            </View>
-          )}
           <TouchableOpacity style={[styles.button, styles.primaryButton, !isValid && styles.disabledButton]} onPress={() => handleSubmit(onSubmit)()} disabled={!isValid}>
             <Text style={styles.buttonText}>Sign in</Text>
           </TouchableOpacity>
+          <View style={styles.footer}>
+            <Link href="/signUp" replace>
+              <Text style={styles.footerText}>Don&apos;t have an account? Sign up</Text>
+            </Link>
+          </View>
         </View>
       </ScrollView>
 
