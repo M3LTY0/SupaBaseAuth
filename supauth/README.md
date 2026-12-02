@@ -1,56 +1,100 @@
-# Welcome to your Expo app 👋
+# Employ Portal
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Employ Portal is an Expo (React Native) app for employees. Users create an account or sign in with **Supabase Auth**, and once signed in they can view protected screens such as **My Shifts** and **Payroll**. Signed-out users cannot reach those screens.
 
-## Get started
+Built with Expo Router, Supabase Auth, React Hook Form and Zod.
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- **Sign up, sign in and sign out** with Supabase Auth
+- **Form validation** with React Hook Form and Zod (valid email, password of at least 8 characters, matching passwords)
+- **Loading indicators and clear error messages** for invalid credentials, weak passwords and network errors
+- **Protected screens:** only signed-in users can open them
+- **Session restore:** the app checks for an existing session on launch and shows a loading screen while it does
+- **My Shifts:** upcoming and completed shifts, next shift and total upcoming hours
+- **Payroll:** next payment, current pay period estimate and recent pay stubs
 
-2. Start the app
+## Setup
 
-   ```bash
-   npx expo start
-   ```
+### Requirements
 
-In the output, you'll find options to open the app in a
+- Node.js (LTS) and npm
+- An Android emulator (Android Studio) or the Expo Go app on an Android phone
+- A free Supabase account
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+### 1. Clone and install
 
 ```bash
-npm run reset-project
+git clone https://github.com/M3LTY0/SupaBaseAuth.git
+cd SupaBaseAuth/supauth
+npm install
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+### 2. Add your environment variables
 
-### Other setup steps
+Copy the example file and fill in your own Supabase values:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+cp .env.example .env
+```
 
-## Learn more
+```
+EXPO_PUBLIC_SUPABASE_URL=your-project-url
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+The `.env` file is listed in `.gitignore`, so your keys are never committed. **Do not** paste real keys into this README or any other tracked file.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### 3. Run the app
 
-## Join the community
+```bash
+npx expo start
+```
 
-Join our community of developers creating universal apps.
+Press `a` to open the Android emulator, or scan the QR code with Expo Go.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Supabase project setup notes
+
+1. Create a new project at [supabase.com](https://supabase.com).
+2. Go to **Project Settings → API** and copy the **Project URL** and the **anon public key** into your `.env` file.
+3. Go to **Authentication → Providers** and make sure **Email** is enabled.
+4. For easier testing, you can turn off **Confirm email** under **Authentication → Providers → Email**. If it stays on, new users must click the link in their confirmation email before they can sign in.
+5. The My Shifts and Payroll screens currently use sample data from `lib/employeeData.ts`, so no database tables are needed to run the app.
+
+## Test account
+
+| Email | Password |
+|---|---|
+| `test@employportal.com` | *(shared with the instructor on Brightspace)* |
+
+Or create your own account from the Sign Up screen.
+
+## Project structure
+
+```
+supauth/
+├── src/app/          # Screens (Expo Router file-based routing)
+│   └── tabs/
+│       ├── signIn.tsx
+│       ├── signUp.tsx
+│       ├── shifts.tsx    # My Shifts (protected)
+│       └── payroll.tsx   # Payroll (protected)
+├── lib/
+│   ├── schemas.ts        # Zod validation schemas
+│   └── employeeData.ts   # Sample shift and payroll data + helpers
+├── styles/
+│   └── formStyles.ts     # Shared styles
+├── .env.example          # Template for environment variables
+└── .gitignore
+```
+
+## Team
+
+| Member | Contributions |
+|---|---|
+| Olafehintolu Folarin-Lewu | Supabase configuration, authentication flow, protected routing and session handling |
+| Adil Khan | My Shifts and Payroll screens, sample data and helpers, README and environment setup docs |
+| Braden Ouellet | *(to be filled in)* |
+| Chiagoziem Ohanekwu | *(to be filled in)* |
+
+See the attribution list submitted on Brightspace for full details.
