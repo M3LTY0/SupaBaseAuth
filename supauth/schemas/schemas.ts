@@ -2,19 +2,20 @@ import {z} from 'zod';
 
 export const signInSchema = z.object({
     email: z.string().email({ message: 'Invalid email address' }),
-    password: z.string().min(8, { message: 'Password must be at least 8 characters' }),
+    password: z.string().min(1, { message: 'Password is required' }),
 });
 
 export const signUpSchema = z.object({
     fullName: z.string().min(1, { message: 'Full name is required' }),
     email: z.string().email({ message: 'Invalid email address' }),
     password: z.string().min(8, { message: 'Password must be at least 8 characters' }),
-    confirmPassword: z.string().min(1, { message: 'Confirm password must be at least 8 characters' }),
+    confirmPassword: z.string().min(1, { message: 'Please confirm your password' }),
 }).refine((data) => data.password === data.confirmPassword, {
     message: 'Passwords do not match',
     path: ['confirmPassword'], // path of the error
 });
 
+<<<<<<< HEAD:supauth/lib/schemas.ts
 // Used by admins editing a shift. Dates are 'YYYY-MM-DD', times are 24h 'HH:MM'.
 // Rejects dates like 2026-02-31, which JavaScript would otherwise roll over to March.
 function isRealDate(value: string): boolean {
@@ -43,3 +44,7 @@ export const shiftSchema = z.object({
 });
 
 export type ShiftFormValues = z.infer<typeof shiftSchema>;
+=======
+export type signInInput = z.infer<typeof signInSchema>
+export type signUpInput = z.infer<typeof signUpSchema>
+>>>>>>> 1674fa3ae51ddb3f8dc81162a4f200dc2b4541b1:supauth/schemas/schemas.ts
