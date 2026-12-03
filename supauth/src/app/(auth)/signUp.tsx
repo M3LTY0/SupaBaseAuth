@@ -1,4 +1,4 @@
-import { TextInput, View, Text, TouchableOpacity, ScrollView, } from 'react-native';
+import { TextInput, View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
@@ -7,12 +7,14 @@ import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { styles } from '../../../styles/formStyles';
 import { signUpSchema , signUpInput } from '../../../schemas/schemas';
 import { supabase } from '../../../lib/supabase';
+import { getAuthErrorMessage } from '../../../lib/authErrors';
 
 export default function SignUp() {
   const [serverError, setServerError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const [focused, setFocused] = useState('');
 
-  const { control, handleSubmit, formState: { errors, isValid, isSubmitting } } = useForm<signUpInput>({
+  const { control, handleSubmit, reset, formState: { errors, isValid, isSubmitting } } = useForm<signUpInput>({
     resolver: zodResolver(signUpSchema),
     mode: 'onChange', // check the rules as the user types
     defaultValues: { fullName: '', email: '', password: '', confirmPassword: '' },
@@ -21,14 +23,32 @@ export default function SignUp() {
   // If email confirmation is off in Supabase, signing up also signs the user in.
   const onSignUp: SubmitHandler<signUpInput> = async (data) => {
     setServerError("");
-    const { error } = await supabase.auth.signUp({
-      email: data.email,
-      password: data.password,
-      options: { data: { full_name: data.fullName } },
-    });
+    setSuccessMessage("");
+    try {
+      const { data: result, error } = await supabase.auth.signUp({
+        email: data.email.trim(),
+        password: data.password,
+        options: { data: { full_name: data.fullName.trim() } },
+      });
 
-    if (error) {
-      setServerError(error.message);
+      if (error) {
+        setServerError(getAuthErrorMessage(error));
+        return;
+      }
+
+      if (!result.session) {
+        if (result.user && result.user.identities?.length === 0) {
+          setServerError(getAuthErrorMessage("User already registered"));
+          return;
+        }
+        reset();
+        setSuccessMessage(
+          `Account created! We sent a confirmation link to ${data.email.trim()}. ` +
+            'Open it, then come back and sign in.'
+        );
+      }
+    } catch (error) {
+      setServerError(getAuthErrorMessage(error));
     }
   };
 
@@ -110,9 +130,19 @@ export default function SignUp() {
             {errors.confirmPassword && <Text style={styles.errorText}>{errors.confirmPassword.message}</Text>}
           </View>
           <TouchableOpacity style={[styles.button, styles.primaryButton, (!isValid || isSubmitting) && styles.disabledButton]} onPress={() => handleSubmit(onSignUp)()} disabled={!isValid || isSubmitting}>
+            {isSubmitting && <ActivityIndicator color="#ffffff" style={{ marginRight: 8 }} />}
             <Text style={styles.buttonText}>{isSubmitting ? 'Creating account…' : 'Create Account'}</Text>
           </TouchableOpacity>
-          {serverError !== '' && <Text style={styles.errorText}>{serverError}</Text>}
+          {serverError !== '' && (
+            <View style={[styles.errorContainer, { marginTop: 16, marginBottom: 0 }]}>
+              <Text style={[styles.errorText, { marginTop: 0 }]}>{serverError}</Text>
+            </View>
+          )}
+          {successMessage !== '' && (
+            <View style={[styles.successContainer, { marginTop: 16, marginBottom: 0 }]}>
+              <Text style={[styles.successText, { marginTop: 0 }]}>{successMessage}</Text>
+            </View>
+          )}
           <View style={styles.footer}>
             <Link href="/signIn" replace>
               <Text style={styles.footerText}>Already have an account? Sign in</Text>

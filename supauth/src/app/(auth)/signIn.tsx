@@ -4,6 +4,7 @@ import {
   Text,
   TouchableOpacity,
   ScrollView,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +14,7 @@ import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { styles } from "../../../styles/formStyles";
 import { signInSchema, signInInput } from "../../../schemas/schemas";
 import { supabase } from "../../../lib/supabase";
+import { getAuthErrorMessage } from "../../../lib/authErrors";
 
 export default function SignIn() {
   const [serverError, setServerError] = useState("");
@@ -31,10 +33,17 @@ export default function SignIn() {
   // Signing in switches the app to the tabs automatically (see src/app/_layout.tsx).
   const onSignIn: SubmitHandler<signInInput> = async (data) => {
     setServerError("");
-    const { error } = await supabase.auth.signInWithPassword(data);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: data.email.trim(),
+        password: data.password,
+      });
 
-    if (error) {
-      setServerError(error.message);
+      if (error) {
+        setServerError(getAuthErrorMessage(error));
+      }
+    } catch (error) {
+      setServerError(getAuthErrorMessage(error));
     }
   };
 
@@ -98,8 +107,7 @@ export default function SignIn() {
               )}
             />
             {errors.password && (
-              <Text style={styles.errorText}>{errors.password.message + serverError}</Text>
-
+              <Text style={styles.errorText}>{errors.password.message}</Text>
             )}
           </View>
           <TouchableOpacity
@@ -111,12 +119,17 @@ export default function SignIn() {
             onPress={() => handleSubmit(onSignIn)()}
             disabled={!isValid || isSubmitting}
           >
+            {isSubmitting && (
+              <ActivityIndicator color="#ffffff" style={{ marginRight: 8 }} />
+            )}
             <Text style={styles.buttonText}>
               {isSubmitting ? "Signing in…" : "Sign in"}
             </Text>
           </TouchableOpacity>
           {serverError !== "" && (
-            <Text style={styles.errorText}>{serverError}</Text>
+            <View style={[styles.errorContainer, { marginTop: 16, marginBottom: 0 }]}>
+              <Text style={[styles.errorText, { marginTop: 0 }]}>{serverError}</Text>
+            </View>
           )}
           <View style={styles.footer}>
             <Link href="/signUp" replace>
