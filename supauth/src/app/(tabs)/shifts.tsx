@@ -3,18 +3,19 @@ import { FlatList, Text, TouchableOpacity, View, StyleSheet } from 'react-native
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { styles } from '../../../styles/formStyles';
 import {
-  shifts,
   Shift,
   ShiftStatus,
   shiftHours,
   formatDate,
   formatTime,
 } from '../../../lib/employeeData';
+import { useShifts } from '../../../lib/shifts';
 
 type Filter = ShiftStatus;
 
 export default function MyShifts() {
   const [filter, setFilter] = useState<Filter>('upcoming');
+  const { shifts } = useShifts();
 
   const visibleShifts = shifts.filter((shift) => shift.status === filter);
   const upcomingHours = shifts

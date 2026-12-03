@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 import { AuthProvider, useAuth } from "../../lib/auth";
+import { ShiftsProvider } from "../../lib/shifts";
 
 // Signed out: only the (auth) screens exist. Signed in: only the (tabs) screens.
 // Expo Router redirects automatically when the sign-in state changes.
@@ -22,7 +23,9 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <RootNavigator />
+      <ShiftsProvider>
+        <RootNavigator />
+      </ShiftsProvider>
     </AuthProvider>
   );
 }

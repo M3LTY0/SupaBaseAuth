@@ -5,8 +5,14 @@
 
 import { createContext, ReactNode, useContext, useState } from 'react';
 
+// Temporary: anyone who signs in with one of these emails is treated as an admin.
+// With Supabase, store the role on the user (e.g. app_metadata.role = 'admin')
+// and enforce it on the server with row level security, not just in the app.
+const ADMIN_EMAILS = ['admin@employportal.com'];
+
 type AuthContextValue = {
   userEmail: string | null;
+  isAdmin: boolean;
   signIn: (email: string) => void;
   signOut: () => void;
 };
@@ -18,6 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value: AuthContextValue = {
     userEmail,
+    isAdmin: userEmail !== null && ADMIN_EMAILS.includes(userEmail.toLowerCase()),
     signIn: (email) => setUserEmail(email),
     signOut: () => setUserEmail(null),
   };
