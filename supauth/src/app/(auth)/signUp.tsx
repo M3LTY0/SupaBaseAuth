@@ -3,24 +3,33 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { Link } from 'expo-router';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { styles } from '../../../styles/formStyles';
-import { signUpSchema } from '../../../lib/schemas';
-import { useAuth } from '../../../lib/auth';
+import { signUpSchema , signUpInput } from '../../../schemas/schemas';
+import { supabase } from '../../../lib/supabase';
 
 export default function SignUp() {
+  const [serverError, setServerError] = useState("");
+  const [focused, setFocused] = useState('');
 
-  const { control, handleSubmit, formState: { errors, isValid } } = useForm({
+  const { control, handleSubmit, formState: { errors, isValid, isSubmitting } } = useForm<signUpInput>({
     resolver: zodResolver(signUpSchema),
     mode: 'onChange', // check the rules as the user types
     defaultValues: { fullName: '', email: '', password: '', confirmPassword: '' },
   });
-  const [focused, setFocused] = useState('');
-  const { signIn } = useAuth();
 
-  // For now, creating an account signs you straight in.
-  const onSubmit = (data: { fullName: string; email: string; password: string; confirmPassword: string }) => {
-    signIn(data.email);
+  // If email confirmation is off in Supabase, signing up also signs the user in.
+  const onSignUp: SubmitHandler<signUpInput> = async (data) => {
+    setServerError("");
+    const { error } = await supabase.auth.signUp({
+      email: data.email,
+      password: data.password,
+      options: { data: { full_name: data.fullName } },
+    });
+
+    if (error) {
+      setServerError(error.message);
+    }
   };
 
   return (
@@ -100,9 +109,10 @@ export default function SignUp() {
             )} />
             {errors.confirmPassword && <Text style={styles.errorText}>{errors.confirmPassword.message}</Text>}
           </View>
-          <TouchableOpacity style={[styles.button, styles.primaryButton, !isValid && styles.disabledButton]} onPress={() => handleSubmit(onSubmit)()} disabled={!isValid}>
-            <Text style={styles.buttonText}>Create Account</Text>
+          <TouchableOpacity style={[styles.button, styles.primaryButton, (!isValid || isSubmitting) && styles.disabledButton]} onPress={() => handleSubmit(onSignUp)()} disabled={!isValid || isSubmitting}>
+            <Text style={styles.buttonText}>{isSubmitting ? 'Creating account…' : 'Create Account'}</Text>
           </TouchableOpacity>
+          {serverError !== '' && <Text style={styles.errorText}>{serverError}</Text>}
           <View style={styles.footer}>
             <Link href="/signIn" replace>
               <Text style={styles.footerText}>Already have an account? Sign in</Text>

@@ -1,11 +1,13 @@
 import { Stack } from "expo-router";
-import { AuthProvider, useAuth } from "../../lib/auth";
+import { AuthProvider} from "../../lib/AuthProvider";
+import {useContext} from "react"
+import {AuthContext} from '../../lib/AuthProvider'
 
 // Signed out: only the (auth) screens exist. Signed in: only the (tabs) screens.
 // Expo Router redirects automatically when the sign-in state changes.
 function RootNavigator() {
-  const { userEmail } = useAuth();
-  const signedIn = userEmail !== null;
+  const { session } = useContext(AuthContext)
+  const signedIn = session !== null;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>

@@ -40,7 +40,7 @@ cp .env.example .env
 
 ```
 EXPO_PUBLIC_SUPABASE_URL=your-project-url
-EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 ```
 
 The `.env` file is listed in `.gitignore`, so your keys are never committed. **Do not** paste real keys into this README or any other tracked file.
