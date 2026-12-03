@@ -4,6 +4,7 @@ import {
   Text,
   TouchableOpacity,
   ScrollView,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +14,7 @@ import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { styles } from "../../../styles/formStyles";
 import { signInSchema, signInInput } from "../../../schemas/schemas";
 import { supabase } from "../../../lib/supabase";
+import { friendlyAuthError } from "../../../lib/authErrors";
 
 export default function SignIn() {
   const [serverError, setServerError] = useState("");
@@ -31,10 +33,14 @@ export default function SignIn() {
   // Signing in switches the app to the tabs automatically (see src/app/_layout.tsx).
   const onSignIn: SubmitHandler<signInInput> = async (data) => {
     setServerError("");
-    const { error } = await supabase.auth.signInWithPassword(data);
-
-    if (error) {
-      setServerError(error.message);
+    try {
+      const { error } = await supabase.auth.signInWithPassword(data);
+      if (error) {
+        setServerError(friendlyAuthError(error));
+      }
+    } catch (error) {
+      // e.g. no internet connection: show a message instead of crashing.
+      setServerError(friendlyAuthError(error));
     }
   };
 
@@ -98,7 +104,7 @@ export default function SignIn() {
               )}
             />
             {errors.password && (
-              <Text style={styles.errorText}>{errors.password.message + serverError}</Text>
+              <Text style={styles.errorText}>{errors.password.message}</Text>
 
             )}
           </View>
@@ -111,9 +117,11 @@ export default function SignIn() {
             onPress={() => handleSubmit(onSignIn)()}
             disabled={!isValid || isSubmitting}
           >
-            <Text style={styles.buttonText}>
-              {isSubmitting ? "Signing in…" : "Sign in"}
-            </Text>
+            {isSubmitting ? (
+              <ActivityIndicator color="#ffffff" />
+            ) : (
+              <Text style={styles.buttonText}>Sign in</Text>
+            )}
           </TouchableOpacity>
           {serverError !== "" && (
             <Text style={styles.errorText}>{serverError}</Text>
