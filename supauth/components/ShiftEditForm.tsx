@@ -5,7 +5,7 @@ import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-nativ
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Control, Controller, FieldErrors, useForm } from 'react-hook-form';
 import { styles } from '../styles/formStyles';
-import { shiftSchema, ShiftFormValues } from '../lib/schemas';
+import { shiftSchema, ShiftFormValues } from '../schemas/schemas'
 import { Shift, ShiftStatus } from '../lib/employeeData';
 
 type Props = {

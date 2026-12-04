@@ -1,12 +1,9 @@
 import { Stack } from "expo-router";
-<<<<<<< HEAD
-import { AuthProvider, useAuth } from "../../lib/auth";
-import { ShiftsProvider } from "../../lib/shifts";
-=======
 import { useContext } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { AuthContext, AuthProvider } from "../../lib/AuthProvider";
 import { styles } from "../../styles/formStyles";
+import { ShiftsProvider } from "../../lib/shifts";
 
 function LoadingScreen() {
   return (
@@ -16,10 +13,7 @@ function LoadingScreen() {
     </View>
   );
 }
->>>>>>> 1674fa3ae51ddb3f8dc81162a4f200dc2b4541b1
 
-// Signed out: only the (auth) screens exist. Signed in: only the (tabs) screens.
-// Expo Router redirects automatically when the sign-in state changes.
 function RootNavigator() {
   const { session, loading } = useContext(AuthContext);
 
