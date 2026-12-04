@@ -65,7 +65,7 @@ Press `a` to open the Android emulator, or scan the QR code with Expo Go.
 
 | Email | Password |
 |---|---|
-| `test@employportal.com` | *(shared with the instructor on Brightspace)* |
+| `admin@employportal.com` | password123 |
 
 Or create your own account from the Sign Up screen.
 
@@ -102,7 +102,7 @@ supauth/
 |---|---|
 | Olafehintolu Folarin-Lewu | Supabase configuration, authentication flow, protected routing and session handling |
 | Adil Khan | My Shifts and Payroll screens, sample data and helpers, README and environment setup docs |
-| Braden Ouellet | *(to be filled in)* |
+| Braden Ouellet | Login, SignUp and Admin pages, Initial authenitcation flow,  |
 | Chiagoziem Ohanekwu | *(to be filled in)* |
 
 See the attribution list submitted on Brightspace for full details.
