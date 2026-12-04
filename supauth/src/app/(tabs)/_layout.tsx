@@ -1,23 +1,30 @@
 import { Tabs } from "expo-router";
-<<<<<<< HEAD
-import { useAuth } from "../../../lib/auth";
-=======
 import { useContext, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+
+import { useAuth } from "../../../lib/auth";
 import { AuthContext } from "../../../lib/AuthProvider";
 import { supabase } from "../../../lib/supabase";
 import { getAuthErrorMessage } from "../../../lib/authErrors";
 
-// Shows the signed-in user's email and a Log Out button on the right of the header.
-// Signing out clears the session, and the root layout switches back to the sign-in screen.
+// Displays the signed-in user's email and logout button.
 function HeaderAccount() {
   const { session } = useContext(AuthContext);
   const [signingOut, setSigningOut] = useState(false);
 
   const onSignOut = async () => {
     setSigningOut(true);
+
     try {
       const { error } = await supabase.auth.signOut();
+
       if (error) {
         Alert.alert("Couldn't log out", getAuthErrorMessage(error));
       }
@@ -28,14 +35,35 @@ function HeaderAccount() {
     }
   };
 
+  // Ask for confirmation before signing the user out.
+  const confirmSignOut = () => {
+    Alert.alert(
+      "Log Out",
+      "Are you sure you want to log out of Employ Portal?",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Log Out",
+          style: "destructive",
+          onPress: onSignOut,
+        },
+      ],
+      { cancelable: true }
+    );
+  };
+
   return (
     <View style={styles.account}>
       <Text style={styles.email} numberOfLines={1}>
         {session?.user.email}
       </Text>
+
       <Pressable
         style={[styles.logOut, signingOut && styles.logOutDisabled]}
-        onPress={onSignOut}
+        onPress={confirmSignOut}
         disabled={signingOut}
       >
         {signingOut ? (
@@ -47,7 +75,6 @@ function HeaderAccount() {
     </View>
   );
 }
->>>>>>> 1674fa3ae51ddb3f8dc81162a4f200dc2b4541b1
 
 export default function TabLayout() {
   const { isAdmin } = useAuth();
@@ -62,7 +89,8 @@ export default function TabLayout() {
       <Tabs.Screen name="index" options={{ title: "Home" }} />
       <Tabs.Screen name="shifts" options={{ title: "My Shifts" }} />
       <Tabs.Screen name="payroll" options={{ title: "Payroll" }} />
-      {/* Only admins get this tab; everyone else is redirected if they open /admin. */}
+
+      {/* Restrict the admin tab to admin users. */}
       <Tabs.Protected guard={isAdmin}>
         <Tabs.Screen name="admin" options={{ title: "Admin" }} />
       </Tabs.Protected>
@@ -97,3 +125,4 @@ const styles = StyleSheet.create({
     color: "#334155",
   },
 });
+
