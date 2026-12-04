@@ -15,7 +15,6 @@ export const signUpSchema = z.object({
     path: ['confirmPassword'], // path of the error
 });
 
-<<<<<<< HEAD:supauth/lib/schemas.ts
 // Used by admins editing a shift. Dates are 'YYYY-MM-DD', times are 24h 'HH:MM'.
 // Rejects dates like 2026-02-31, which JavaScript would otherwise roll over to March.
 function isRealDate(value: string): boolean {
@@ -44,7 +43,5 @@ export const shiftSchema = z.object({
 });
 
 export type ShiftFormValues = z.infer<typeof shiftSchema>;
-=======
 export type signInInput = z.infer<typeof signInSchema>
 export type signUpInput = z.infer<typeof signUpSchema>
->>>>>>> 1674fa3ae51ddb3f8dc81162a4f200dc2b4541b1:supauth/schemas/schemas.ts
