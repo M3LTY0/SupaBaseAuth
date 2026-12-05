@@ -1,12 +1,12 @@
+
 import { Tabs } from "expo-router";
 import { useContext, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
-import {AuthContext } from "../../../lib/AuthProvider";
+import { AuthContext } from "../../../lib/AuthProvider";
 import { supabase } from "../../../lib/supabase";
 import { getAuthErrorMessage } from "../../../lib/authErrors";
 
-// Shows the signed-in user's email and a Log Out button on the right of the header.
-// Signing out clears the session, and the root layout switches back to the sign-in screen.
+// Shows the signed-in user's email and logout button.
 function HeaderAccount() {
   const { session } = useContext(AuthContext);
   const [signingOut, setSigningOut] = useState(false);
@@ -25,6 +25,25 @@ function HeaderAccount() {
     }
   };
 
+  // Confirm before signing out to prevent accidental logouts.
+  const confirmSignOut = () => {
+    Alert.alert(
+      "Log Out",
+      "Are you sure you want to log out?",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Log Out",
+          style: "destructive",
+          onPress: onSignOut,
+        },
+      ]
+    );
+  };
+
   return (
     <View style={styles.account}>
       <Text style={styles.email} numberOfLines={1}>
@@ -32,7 +51,7 @@ function HeaderAccount() {
       </Text>
       <Pressable
         style={[styles.logOut, signingOut && styles.logOutDisabled]}
-        onPress={onSignOut}
+        onPress={confirmSignOut}
         disabled={signingOut}
       >
         {signingOut ? (
@@ -46,7 +65,7 @@ function HeaderAccount() {
 }
 
 export default function TabLayout() {
-  const {admin}  = useContext(AuthContext);
+  const { admin } = useContext(AuthContext);
 
   return (
     <Tabs
@@ -93,3 +112,4 @@ const styles = StyleSheet.create({
     color: "#334155",
   },
 });
+
